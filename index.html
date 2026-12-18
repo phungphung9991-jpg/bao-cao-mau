@@ -8,17 +8,25 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Báo cáo mẫu">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
-html,body{margin:0;height:100%;background:#3e2c23;font-family:system-ui,Arial,sans-serif}
-#f{position:fixed;inset:0;width:100%;height:100%;border:0;background:#fff;padding-top:env(safe-area-inset-top)}
-#msg{display:none;color:#fff;padding:28px 20px;line-height:1.5;font-size:17px}
-#msg b{color:#ffd54f}
+html,body{margin:0;min-height:100%;background:#3e2c23;font-family:system-ui,Arial,sans-serif;color:#fff}
+.w{max-width:480px;margin:0 auto;padding:36px 20px;line-height:1.5}
+h1{font-size:24px;margin:0 0 6px}
+p{margin:8px 0;font-size:16px;opacity:.9}
+a.b,button.b{display:block;width:100%;box-sizing:border-box;text-align:center;border:0;border-radius:14px;padding:18px;margin:16px 0 0;font-size:19px;font-weight:700;text-decoration:none;cursor:pointer}
+.go{background:#2e7d32;color:#fff}
+.ins{background:#ffd54f;color:#3e2c23}
+.hd{display:none;background:#00000033;border-radius:12px;padding:14px;margin-top:16px;font-size:15px}
 </style>
 </head>
 <body>
-<div id="msg"><b>Chưa có link riêng.</b><br>Anh mở link riêng sếp Phụng gửi một lần bằng trình duyệt trên điện thoại này, sau đó cài app. Từ lần sau chỉ cần bấm icon.</div>
-<iframe id="f" title="Báo cáo mẫu" allow="clipboard-write; fullscreen" referrerpolicy="no-referrer"></iframe>
+<div class="w" id="w" style="display:none">
+  <h1>Báo cáo mẫu</h1>
+  <p id="who"></p>
+  <a class="b go" id="go" href="#">MỞ BÁO CÁO</a>
+  <button class="b ins" id="ins" style="display:none">CÀI ICON LÊN MÀN HÌNH</button>
+  <div class="hd" id="hd"></div>
+</div>
 <script>
 (function(){
   var EXEC='https://script.google.com/macros/s/AKfycbz4kyEpcdiquoFBnYcvf7KiBDeFUtvhJJwn6rnmbUwNwxhZ7kH6JJnUWz8NPu9Ik_6A/exec';
@@ -27,34 +35,41 @@ html,body{margin:0;height:100%;background:#3e2c23;font-family:system-ui,Arial,sa
     if(/[?&](t|s)=/.test(q)) localStorage.setItem('bcm_q',q);
     else q=localStorage.getItem('bcm_q')||'';
   }catch(e){}
-  // ve icon bang canvas (khong can file anh)
+  var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  // Mo tu icon tren man hinh chinh: vao thang app
+  if(standalone&&q){location.replace(EXEC+q);return;}
+  document.getElementById('w').style.display='block';
   function icon(n){
     var c=document.createElement('canvas');c.width=c.height=n;var x=c.getContext('2d');
     x.fillStyle='#3e2c23';x.fillRect(0,0,n,n);
-    x.fillStyle='#8d6e4a';
-    var u=n/16;
+    x.fillStyle='#8d6e4a';var u=n/16;
     for(var i=0;i<3;i++){x.fillRect(3*u,(3.2+i*3.4)*u,10*u,2.2*u);}
-    x.fillStyle='#ffd54f';
-    x.beginPath();x.arc(11.6*u,12.4*u,2.6*u,0,7);x.fill();
+    x.fillStyle='#ffd54f';x.beginPath();x.arc(11.6*u,12.4*u,2.6*u,0,7);x.fill();
     x.strokeStyle='#3e2c23';x.lineWidth=0.8*u;x.beginPath();
     x.moveTo(10.4*u,12.5*u);x.lineTo(11.4*u,13.5*u);x.lineTo(13*u,11.3*u);x.stroke();
     return c.toDataURL('image/png');
   }
   var i192=icon(192),i512=icon(512),i180=icon(180);
-  function link(rel,href,extra){var l=document.createElement('link');l.rel=rel;l.href=href;if(extra)l.sizes=extra;document.head.appendChild(l);}
-  link('apple-touch-icon',i180,'180x180');
-  link('icon',i192,'192x192');
+  function link(rel,href,sz){var l=document.createElement('link');l.rel=rel;l.href=href;if(sz)l.sizes=sz;document.head.appendChild(l);}
+  link('apple-touch-icon',i180,'180x180');link('icon',i192,'192x192');
   var base=location.origin+location.pathname.replace(/[^\/]*$/,'');
-  var man={name:'Báo cáo mẫu',short_name:'Báo cáo mẫu',id:base+(q?'?app=1':''),
-    start_url:base+(q||'')+(q?'':''),scope:base,display:'standalone',orientation:'portrait',
-    background_color:'#3e2c23',theme_color:'#3e2c23',lang:'vi',
-    icons:[{src:i192,sizes:'192x192',type:'image/png',purpose:'any'},
-           {src:i512,sizes:'512x512',type:'image/png',purpose:'any'},
-           {src:i512,sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+  var man={name:'Báo cáo mẫu',short_name:'Báo cáo mẫu',id:base+(q?'?app=1':''),start_url:base+(q||''),scope:base,
+    display:'standalone',orientation:'portrait',background_color:'#3e2c23',theme_color:'#3e2c23',lang:'vi',
+    icons:[{src:i192,sizes:'192x192',type:'image/png',purpose:'any'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any'},{src:i512,sizes:'512x512',type:'image/png',purpose:'maskable'}]};
   try{link('manifest',URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'})));}catch(e){}
   if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
-  if(q){document.getElementById('f').src=EXEC+q;}
-  else{document.getElementById('f').style.display='none';document.getElementById('msg').style.display='block';}
+  var go=document.getElementById('go'),who=document.getElementById('who'),hd=document.getElementById('hd'),ins=document.getElementById('ins');
+  if(!q){who.textContent='Chưa có link riêng. Anh mở link riêng sếp Phụng gửi một lần trên điện thoại này.';go.style.display='none';}
+  else{who.textContent='Bấm MỞ BÁO CÁO để vào trang của anh. Cài icon một lần để lần sau chỉ cần bấm icon.';go.href=EXEC+q;}
+  var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua);
+  var dp=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;ins.style.display='block';});
+  ins.onclick=function(){if(dp){dp.prompt();dp=null;ins.style.display='none';}};
+  if(q){
+    hd.style.display='block';
+    hd.innerHTML=ios?'<b>iPhone:</b> bấm nút Chia sẻ (hình vuông có mũi tên) ở Safari, chọn <b>Thêm vào Màn hình chính</b>.'
+      :'<b>Android:</b> nếu không thấy nút vàng, bấm dấu 3 chấm ở góc trên Chrome, chọn <b>Cài đặt ứng dụng</b> (hoặc <b>Thêm vào màn hình chính</b>).';
+  }
 })();
 </script>
 </body>
