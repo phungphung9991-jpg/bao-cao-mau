@@ -39,14 +39,16 @@ a.b,button.b{display:block;width:100%;box-sizing:border-box;text-align:center;bo
   // Mo tu icon tren man hinh chinh: vao thang app
   if(standalone&&q){location.replace(EXEC+q);return;}
   document.getElementById('w').style.display='block';
+  var TR=new Path2D('M613 242L605 250L606 359L617 366L662 366L683 374L708 399L717 426L709 470L686 495L655 507L618 508L610 512L611 529L694 745L704 751L826 750L827 740L757 597L757 586L806 533L827 484L834 419L827 380L815 347L795 314L768 287L728 261L668 243ZM164 242L159 251L162 365L276 366L289 380L289 747L295 754L405 754L413 745L413 377L424 366L538 365L542 357L541 249L535 242Z');
   function icon(n){
     var c=document.createElement('canvas');c.width=c.height=n;var x=c.getContext('2d');
-    x.fillStyle='#3e2c23';x.fillRect(0,0,n,n);
-    x.fillStyle='#8d6e4a';var u=n/16;
-    for(var i=0;i<3;i++){x.fillRect(3*u,(3.2+i*3.4)*u,10*u,2.2*u);}
-    x.fillStyle='#ffd54f';x.beginPath();x.arc(11.6*u,12.4*u,2.6*u,0,7);x.fill();
-    x.strokeStyle='#3e2c23';x.lineWidth=0.8*u;x.beginPath();
-    x.moveTo(10.4*u,12.5*u);x.lineTo(11.4*u,13.5*u);x.lineTo(13*u,11.3*u);x.stroke();
+    x.fillStyle='#111';x.fillRect(0,0,n,n);
+    var d=n*0.56,ox=(n-d)/2,oy=n*0.14;
+    x.fillStyle='#fff';x.beginPath();x.arc(ox+d/2,oy+d/2,d/2,0,7);x.fill();
+    x.save();x.translate(ox,oy);x.scale(d/1000,d/1000);x.fillStyle='#111';x.fill(TR);x.restore();
+    var t='SAMPLE R&D',fs=n*0.115;x.font='bold '+fs+'px Arial,Helvetica,sans-serif';
+    while(x.measureText(t).width>n*0.74&&fs>8){fs-=1;x.font='bold '+fs+'px Arial,Helvetica,sans-serif';}
+    x.fillStyle='#fff';x.textAlign='center';x.textBaseline='alphabetic';x.fillText(t,n/2,oy+d+n*0.06+fs*0.8);
     return c.toDataURL('image/png');
   }
   var i192=icon(192),i512=icon(512),i180=icon(180);
@@ -54,7 +56,7 @@ a.b,button.b{display:block;width:100%;box-sizing:border-box;text-align:center;bo
   link('apple-touch-icon',i180,'180x180');link('icon',i192,'192x192');
   var base=location.origin+location.pathname.replace(/[^\/]*$/,'');
   var man={name:'Báo cáo mẫu',short_name:'Báo cáo mẫu',id:base+(q?'?app=1':''),start_url:base+(q||''),scope:base,
-    display:'standalone',orientation:'portrait',background_color:'#3e2c23',theme_color:'#3e2c23',lang:'vi',
+    display:'standalone',orientation:'portrait',background_color:'#111111',theme_color:'#3e2c23',lang:'vi',
     icons:[{src:i192,sizes:'192x192',type:'image/png',purpose:'any'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any'},{src:i512,sizes:'512x512',type:'image/png',purpose:'maskable'}]};
   try{link('manifest',URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'})));}catch(e){}
   if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
