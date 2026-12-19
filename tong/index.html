@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Báo cáo mẫu</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3e2c23">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Báo cáo mẫu">
+<style>
+html,body{margin:0;min-height:100%;background:#3e2c23;font-family:system-ui,Arial,sans-serif;color:#fff}
+.w{max-width:480px;margin:0 auto;padding:36px 20px;line-height:1.5}
+h1{font-size:24px;margin:0 0 6px}
+p{margin:8px 0;font-size:16px;opacity:.9}
+a.b,button.b{display:block;width:100%;box-sizing:border-box;text-align:center;border:0;border-radius:14px;padding:18px;margin:16px 0 0;font-size:19px;font-weight:700;text-decoration:none;cursor:pointer}
+.go{background:#2e7d32;color:#fff}
+.ins{background:#ffd54f;color:#3e2c23}
+.hd{display:none;background:#00000033;border-radius:12px;padding:14px;margin-top:16px;font-size:15px}
+</style>
+</head>
+<body>
+<div class="w" id="w" style="display:none">
+  <h1>Báo cáo mẫu</h1>
+  <p id="who"></p>
+  <a class="b go" id="go" href="#">MỞ BÁO CÁO</a>
+  <button class="b ins" id="ins" style="display:none">CÀI ICON LÊN MÀN HÌNH</button>
+  <div class="hd" id="hd"></div>
+</div>
+<script>
+(function(){
+  var EXEC='https://script.google.com/macros/s/AKfycbz4kyEpcdiquoFBnYcvf7KiBDeFUtvhJJwn6rnmbUwNwxhZ7kH6JJnUWz8NPu9Ik_6A/exec';
+  var KEY='bcm_tong_q';
+  var q=location.search||'';
+  try{
+    if(/[?&]tong=/.test(q)) localStorage.setItem(KEY,q);
+    else q=localStorage.getItem(KEY)||'';
+  }catch(e){}
+  var standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(standalone&&q){location.replace(EXEC+q);return;}
+  document.getElementById('w').style.display='block';
+  var TR=new Path2D('M613 242L605 250L606 359L617 366L662 366L683 374L708 399L717 426L709 470L686 495L655 507L618 508L610 512L611 529L694 745L704 751L826 750L827 740L757 597L757 586L806 533L827 484L834 419L827 380L815 347L795 314L768 287L728 261L668 243ZM164 242L159 251L162 365L276 366L289 380L289 747L295 754L405 754L413 745L413 377L424 366L538 365L542 357L541 249L535 242Z');
+  function icon(n){
+    var c=document.createElement('canvas');c.width=c.height=n;var x=c.getContext('2d');
+    x.fillStyle='#c62828';x.fillRect(0,0,n,n);
+    var d=n*0.56,ox=(n-d)/2,oy=n*0.14;
+    x.fillStyle='#fff';x.beginPath();x.arc(ox+d/2,oy+d/2,d/2,0,7);x.fill();
+    x.save();x.translate(ox,oy);x.scale(d/1000,d/1000);x.fillStyle='#c62828';x.fill(TR);x.restore();
+    var t='SAMPLE R&D',fs=n*0.115;x.font='bold '+fs+'px Arial,Helvetica,sans-serif';
+    while(x.measureText(t).width>n*0.74&&fs>8){fs-=1;x.font='bold '+fs+'px Arial,Helvetica,sans-serif';}
+    x.fillStyle='#fff';x.textAlign='center';x.textBaseline='alphabetic';x.fillText(t,n/2,oy+d+n*0.06+fs*0.8);
+    return c.toDataURL('image/png');
+  }
+  var i192=icon(192),i512=icon(512),i180=icon(180);
+  function link(rel,href,sz){var l=document.createElement('link');l.rel=rel;l.href=href;if(sz)l.sizes=sz;document.head.appendChild(l);}
+  link('apple-touch-icon',i180,'180x180');link('icon',i192,'192x192');
+  var base=location.origin+location.pathname.replace(/[^\/]*$/,'');
+  var man={name:'Báo cáo mẫu',short_name:'Báo cáo mẫu',id:base+(q?'?app=1':''),start_url:base+(q||''),scope:base,
+    display:'standalone',orientation:'portrait',background_color:'#c62828',theme_color:'#3e2c23',lang:'vi',
+    icons:[{src:i192,sizes:'192x192',type:'image/png',purpose:'any'},{src:i512,sizes:'512x512',type:'image/png',purpose:'any'},{src:i512,sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+  try{link('manifest',URL.createObjectURL(new Blob([JSON.stringify(man)],{type:'application/manifest+json'})));}catch(e){}
+  if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}
+  var go=document.getElementById('go'),who=document.getElementById('who'),hd=document.getElementById('hd'),ins=document.getElementById('ins');
+  if(!q){who.textContent='Chưa có link riêng. Mở link sếp Phụng gửi một lần trên điện thoại này.';go.style.display='none';}
+  else{who.textContent='Bấm MỞ BÁO CÁO để vào trang có 2 ô: Thợ mẫu và Thợ sơn. Cài icon một lần để lần sau chỉ cần bấm icon.';go.href=EXEC+q;}
+  var ua=navigator.userAgent||'',ios=/iPhone|iPad|iPod/.test(ua);
+  var dp=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;ins.style.display='block';});
+  ins.onclick=function(){if(dp){dp.prompt();dp=null;ins.style.display='none';}};
+  if(q){
+    hd.style.display='block';
+    hd.innerHTML=ios?'<b>iPhone:</b> bấm nút Chia sẻ (hình vuông có mũi tên) ở Safari, chọn <b>Thêm vào Màn hình chính</b>.'
+      :'<b>Android:</b> nếu không thấy nút vàng, bấm dấu 3 chấm ở góc trên Chrome, chọn <b>Cài đặt ứng dụng</b> (hoặc <b>Thêm vào màn hình chính</b>).';
+  }
+})();
+</script>
+</body>
+</html>
